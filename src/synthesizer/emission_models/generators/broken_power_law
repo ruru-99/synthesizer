@@ -6,13 +6,13 @@ import numpy as np
 from unyt import Hz, unyt_array, unyt_quantity
 
 from synthesizer.emission_models.base_model import EmissionModel
-from synthesizer.emission_models.generators.powerlaw.power_law_base import (
-    PowerLawEmission,
+from synthesizer.emission_models.generators.radio.radio_emission_base import (
+    RadioEmission,
     _as_quantity,
 )
 
 
-class DoublePowerLaw(PowerLawEmission):
+class BrokenPowerLaw(RadioEmission):
     normalisation: Optional[unyt_quantity]
     index_1: Optional[float]
     index_2: Optional[float]
@@ -38,7 +38,7 @@ class DoublePowerLaw(PowerLawEmission):
         self.index_2 = index_2
         self.nu_break = nu_break
 
-        PowerLawEmission.__init__(
+        RadioEmission.__init__(
             self,
             scale_by,
             aggregate,
@@ -52,7 +52,7 @@ class DoublePowerLaw(PowerLawEmission):
 
     def __repr__(self):
         return (
-            f"DoublePowerLaw({self._mode_repr()}, normalisation="
+            f"BrokenPowerLaw({self._mode_repr()}, normalisation="
             f"{self.normalisation}, index_1={self.index_1}, "
             f"index_2={self.index_2}, nu_break={self.nu_break}, "
             f"nu_min={self.nu_min}, nu_max={self.nu_max})"
