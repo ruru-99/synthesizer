@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+from typing import Optional
+
+import numpy as np
+from unyt import Hz, unyt_array, unyt_quantity
+
+from synthesizer.emission_models.base_model import EmissionModel
+from synthesizer.emission_models.generators.powerlaw.power_law_base import (
+    PowerLawEmission,
+    _as_quantity,
+)
+
+
+class DoublePowerLaw(PowerLawEmission):
+    normalisation: Optional[unyt_quantity]
+    index_1: Optional[float]
+    index_2: Optional[float]
+    nu_break: Optional[unyt_quantity]
+
+    def __init__(
+        self,
+        normalisation: Optional[unyt_quantity] = None,
+        index_1: Optional[float] = None,
+        index_2: Optional[float] = None,
+        nu_break: Optional[unyt_quantity] = None,
+        nu_min=None,
+        nu_max=None,
+        scale_by: Optional[str] = None,
+        aggregate: str = "sum",
+        intrinsic: Optional[EmissionModel] = None,
+        attenuated: Optional[EmissionModel] = None,
+        scaler: Optional[EmissionModel] = None,
+    ) -> None:
+        
+        self.normalisation = normalisation
+        self.index_1 = index_1
+        self.index_2 = index_2
+        self.nu_break = nu_break
+
+        PowerLawEmission.__init__(
+            self,
+            scale_by,
+            aggregate,
+            nu_min,
+            nu_max,
+            intrinsic,
+            attenuated,
+            scaler,
+            required_params=("normalisation", "index_1", "index_2", "nu_break"),
+        )
+
+    def __repr__(self):
+        return (
+            f"DoublePowerLaw({self._mode_repr()}, normalisation="
+            f"{self.normalisation}, index_1={self.index_1}, "
+            f"index_2={self.index_2}, nu_break={self.nu_break}, "
+            f"nu_min={self.nu_min}, nu_max={self.nu_max})"
+        )
+
+    def _shape(self, nu: unyt_array, params: dict) -> np.ndarray:
+        nu_break = _as_quantity(params["nu_break"], Hz)
+        x = (nu / nu_break).to("dimensionless").value
+
+        # Both branches are evaluated, so silence over/underflow in the
+        # branch that np.where discards
+        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+            low = x ** float(params["index_1"])
+            high = x ** float(params["index_2"])
+
+        return np.where(x <= 1.0, low, high)
