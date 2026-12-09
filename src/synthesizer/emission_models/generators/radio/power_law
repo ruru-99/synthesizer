@@ -6,13 +6,13 @@ import numpy as np
 from unyt import Hz, unyt_array, unyt_quantity
 
 from synthesizer.emission_models.base_model import EmissionModel
-from synthesizer.emission_models.generators.powerlaw.power_law_base import (
-    PowerLawEmission,
+from synthesizer.emission_models.generators.radio.radio_emission_base import (
+    RadioEmission,
     _as_quantity,
 )
 
 
-class PowerLaw(PowerLawEmission):
+class PowerLaw(RadioEmission):
     normalisation: Optional[unyt_quantity]
     index: Optional[float]
     nu_0: Optional[unyt_quantity]
@@ -34,7 +34,7 @@ class PowerLaw(PowerLawEmission):
         self.index = index
         self.nu_0 = nu_0
 
-        PowerLawEmission.__init__(
+        RadioEmission.__init__(
             self,
             scale_by,
             aggregate,
