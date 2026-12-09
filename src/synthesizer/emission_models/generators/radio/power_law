@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+from typing import Optional
+
+import numpy as np
+from unyt import Hz, unyt_array, unyt_quantity
+
+from synthesizer.emission_models.base_model import EmissionModel
+from synthesizer.emission_models.generators.powerlaw.power_law_base import (
+    PowerLawEmission,
+    _as_quantity,
+)
+
+
+class PowerLaw(PowerLawEmission):
+    normalisation: Optional[unyt_quantity]
+    index: Optional[float]
+    nu_0: Optional[unyt_quantity]
+
+    def __init__(
+        self,
+        normalisation: Optional[unyt_quantity] = None,
+        index: Optional[float] = -1.0,
+        nu_0: Optional[unyt_quantity] = 100.0 * Hz,
+        nu_min=None,
+        nu_max=None,
+        scale_by: Optional[str] = None,
+        aggregate: str = "sum",
+        intrinsic: Optional[EmissionModel] = None,
+        attenuated: Optional[EmissionModel] = None,
+        scaler: Optional[EmissionModel] = None,
+    ) -> None:
+        self.normalisation = normalisation
+        self.index = index
+        self.nu_0 = nu_0
+
+        PowerLawEmission.__init__(
+            self,
+            scale_by,
+            aggregate,
+            nu_min,
+            nu_max,
+            intrinsic,
+            attenuated,
+            scaler,
+            required_params=("normalisation", "index", "nu_0"),
+        )
+
+    def __repr__(self):
+        return (
+            f"PowerLaw({self._mode_repr()}, normalisation="
+            f"{self.normalisation}, index={self.index}, nu_0={self.nu_0}, "
+            f"nu_min={self.nu_min}, nu_max={self.nu_max})"
+        )
+
+    def _shape(self, nu: unyt_array, params: dict) -> np.ndarray:
+        nu_0 = _as_quantity(params["nu_0"], Hz)
+        return (nu / nu_0).to("dimensionless").value ** float(params["index"])
